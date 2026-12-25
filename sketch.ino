@@ -7,6 +7,18 @@ const int SENANG_MS = 2000;
 unsigned long terakhir = 0;
 bool pernah = false;
 
+enum Ekspresi {
+  NORMAL,
+  HAPPY,
+  BLUSHING,
+  ANGRY,
+  LONELY,
+  SLEEPY,
+  SHOCKED
+};
+
+Ekspresi mood = NORMAL;
+
 void setup() {
   pinMode(TOMBOL, INPUT_PULLUP);
   layar.begin();
@@ -31,7 +43,7 @@ void mata(int x, bool senang, bool kedip) {
 
 void loop() {
   unsigned long waktu = millis();
-  if (digitalRead(TOMBOL) == HIGH) {
+  if (digitalRead(TOMBOL) == LOW) {
     terakhir = waktu;
     pernah = true;
   }

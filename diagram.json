@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "author": "Mochi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp"
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "left": 220,
+      "top": 40
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn",
+      "left": 245,
+      "top": 190,
+      "attrs": {
+        "color": "pink",
+        "label": "Mochi"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:3V3",
+      "oled:VCC",
+      "red",
+      [
+        "h-20",
+        "v-40",
+        "h250"
+      ]
+    ],
+    [
+      "esp:GND.1",
+      "oled:GND",
+      "black",
+      [
+        "h-30",
+        "v-290",
+        "h250"
+      ]
+    ],
+    [
+      "esp:21",
+      "oled:SDA",
+      "green",
+      [
+        "h28",
+        "v-100"
+      ]
+    ],
+    [
+      "esp:22",
+      "oled:SCL",
+      "blue",
+      [
+        "h38",
+        "v-60"
+      ]
+    ],
+    [
+      "esp:18",
+      "btn:1.l",
+      "purple",
+      []
+    ],
+    [
+      "esp:GND.2",
+      "btn:2.l",
+      "black",
+      [
+        "h14"
+      ]
+    ]
+  ]
+}
