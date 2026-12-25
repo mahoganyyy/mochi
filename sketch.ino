@@ -1,27 +1,35 @@
 #include <U8g2lib.h>
 // OLED 128 x 64, SCL di 22 dan SDA di 21
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C layar(U8G2_R0, U8X8_PIN_NONE, 22, 21);
+const unsigned long RESET_ELUSAN_MS = 5000;
 const int TOMBOL = 18;
 const int KEDIP_MS = 3000;
 const int SENANG_MS = 2000;
 unsigned long terakhir = 0;
 bool pernah = false;
-
 enum Ekspresi {
-  NORMAL,
-  HAPPY,
-  BLUSHING,
-  ANGRY,
-  LONELY,
-  SLEEPY,
-  SHOCKED
+    NORMAL,
+    HAPPY,
+    BLUSHING,
+    ANGRY,
+    LONELY,
+    SLEEPY,
+    SHOCKED
 };
 
 Ekspresi mood = NORMAL;
+int jumlahElusan = 0;
+
+int tombolSebelumnya = HIGH;
+int tombolStabil = HIGH;
+
+unsigned long waktuDebounce = 0;
+const unsigned long DEBOUNCE_MS = 50;
 
 void setup() {
-  pinMode(TOMBOL, INPUT_PULLUP);
-  layar.begin();
+    Serial.begin(115200);
+    pinMode(TOMBOL, INPUT_PULLUP);
+    layar.begin();
 }
 
 void mata(int x, bool senang, bool kedip) {
@@ -41,26 +49,155 @@ void mata(int x, bool senang, bool kedip) {
   for(int i=-5;i<=5;i+=5) layar.drawLine(x+i,43,x+i+2,39);
 }
 
+void gambarEkspresi() {
+    bool kedip = millis() % KEDIP_MS < 150;
+
+    layar.clearBuffer();
+    layar.setFont(u8g2_font_6x10_tf);
+
+    switch (mood) {
+
+        case NORMAL:
+            mata(34, false, kedip);
+            mata(94, false, kedip);
+            layar.drawStr(49, 60, "Mochi");
+            break;
+
+        case HAPPY:
+            mata(34, true, false);
+            mata(94, true, false);
+
+            // Gambar hati
+            layar.drawDisc(61, 8, 4);
+            layar.drawDisc(67, 8, 4);
+            layar.drawTriangle(57, 9, 71, 9, 64, 16);
+
+            layar.drawStr(43, 60, "Kawaii!");
+            break;
+
+        case BLUSHING:
+            // Mata tertutup
+            mata(34, false, true);
+            mata(94, false, true);
+
+            // Pipi super merona
+            for (int i = 0; i < 5; i++) {
+                layar.drawLine(
+                    20 + i * 5, 45,
+                    23 + i * 5, 39
+                );
+
+                layar.drawLine(
+                    85 + i * 5, 45,
+                    88 + i * 5, 39
+                );
+            }
+            // Keringat anime
+            layar.drawDisc(108, 16, 3);
+
+            layar.drawStr(46, 60, "E-eh?!");
+            break;
+
+        case ANGRY:
+            // Mata kiri
+            layar.drawDisc(34, 30, 5);
+
+            // Mata kanan
+            layar.drawDisc(94, 30, 5);
+
+            // Alis kiri
+            layar.drawLine(22, 15, 45, 23);
+            layar.drawLine(22, 16, 45, 24);
+
+            // Alis kanan
+            layar.drawLine(83, 23, 106, 15);
+            layar.drawLine(83, 24, 106, 16);
+
+            // Simbol marah anime
+            layar.drawLine(110, 5, 110, 15);
+            layar.drawLine(105, 10, 115, 10);
+
+            layar.drawStr(46, 60, "Baka!!");
+            break;
+
+        case SLEEPY:
+            mata(34, false, true);
+            mata(94, false, true);
+
+            layar.drawStr(100, 12, "Zzz");
+            layar.drawStr(46, 60, "Zzz...");
+            break;
+
+        default:
+            mata(34, false, false);
+            mata(94, false, false);
+            layar.drawStr(49, 60, "Mochi");
+            break;
+    }
+
+    // Mulut Mochi
+    layar.drawCircle(60, 37, 4,
+        U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
+
+    layar.drawCircle(68, 37, 4,
+        U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
+
+    layar.sendBuffer();
+}
+
 void loop() {
-  unsigned long waktu = millis();
-  if (digitalRead(TOMBOL) == LOW) {
-    terakhir = waktu;
-    pernah = true;
-  }
-  bool senang = pernah && waktu - terakhir < SENANG_MS;
-  bool kedip = waktu % KEDIP_MS < 150;
-  layar.clearBuffer();
-  mata(34,senang,kedip);
-  mata(94,senang,kedip);
-  layar.drawCircle(60,37,4,U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
-  layar.drawCircle(68,37,4,U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
-  if (senang) {
-    layar.drawDisc(61,8,4);
-    layar.drawDisc(67,8,4);
-    layar.drawTriangle(57,9,71,9,64,16);
-  }
-  layar.setFont(u8g2_font_6x10_tf);
-  layar.drawStr(49,60,senang ? "Yatta" : "Mochi");
-  layar.sendBuffer();
-  delay(20);
+    unsigned long waktu = millis();
+    // Reset elusan setelah 5 detik
+    if (waktu - terakhir >= RESET_ELUSAN_MS) {
+        jumlahElusan = 0;
+    }
+
+    int tombolSekarang = digitalRead(TOMBOL);
+
+    // Deteksi perubahan sinyal
+    if (tombolSekarang != tombolSebelumnya) {
+        waktuDebounce = waktu;
+    }
+
+    // Cek apakah sinyal sudah stabil
+    if (waktu - waktuDebounce >= DEBOUNCE_MS) {
+
+        if (tombolSekarang != tombolStabil) {
+
+            tombolStabil = tombolSekarang;
+
+            // Tombol baru ditekan
+            if (tombolStabil == LOW) {
+                jumlahElusan++;
+                terakhir = waktu;
+                pernah = true;
+
+                Serial.print("Jumlah elusan: ");
+                Serial.println(jumlahElusan);
+            }
+        }
+    }
+
+    tombolSebelumnya = tombolSekarang;
+
+    // Tentukan mood Mochi
+    if (waktu - terakhir >= 30000) {
+      mood = SLEEPY;
+    }
+    else if (jumlahElusan >= 6) {
+      mood = ANGRY;
+    }
+    else if (jumlahElusan >= 3) {
+      mood = BLUSHING;
+    }
+    else if (jumlahElusan >= 1 &&
+         waktu - terakhir < SENANG_MS) {
+      mood = HAPPY;
+    }
+    else {
+    mood = NORMAL;
+    }
+
+    gambarEkspresi();
+    delay(20);
 }

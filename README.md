@@ -1,28 +1,38 @@
 # Mochi 🍡
 
-Mochi adalah teman meja virtual berbasis ESP32. Matanya berkedip tiap 3 detik. Tekan tombol pink untuk melihat ekspresi senang, ikon hati, dan tulisan *Yatta*.
+Mochi adalah teman meja virtual berbasis ESP32 dengan layar OLED 128 × 64. Tekan tombol pink untuk mengelus Mochi dan lihat perubahan ekspresinya.
 
-**Tahap B.1** — Dua ekspresi sudah tampil. `enum Ekspresi` mendefinisikan tujuh pilihan mood untuk tahap selanjutnya. Saat ini `loop()` masih memakai `bool senang`.
+## Lima ekspresi
+
+| Kondisi | Ekspresi | Teks OLED |
+| --- | --- | --- |
+| Saat menyala atau setelah reaksi selesai | Normal | Mochi |
+| 1–2 elusan | Senang selama 2 detik | Kawaii! |
+| 3–5 elusan | Malu | E-eh?! |
+| 6 elusan atau lebih | Marah | Baka!! |
+| 30 detik tanpa elusan | Tidur | Zzz... |
+
+Hitungan kembali ke nol setelah 5 detik tanpa elusan. Waktu dihitung sejak tombol terdeteksi ditekan. Menahan tombol hanya dihitung sekali.
 
 ## Jalankan di Wokwi
 
-Buka https://wokwi.com/projects/new/esp32 di laptop. Buka kedua file berikut pakai editor teks seperti Notepad. Klik di dalam editor Wokwi sebelum menekan Ctrl+A untuk mengganti isi tiap tab.
-1. Salin isi diagram.json ke tab diagram.json. Enam kabel akan muncul otomatis.
-2. Salin isi sketch.ino ke tab sketch.ino. Ini program C++ yang dijalankan ESP32.
-3. Buka Library Manager → tombol + → pilih U8g2. Wokwi membuat libraries.txt otomatis.
-4. Klik ▶ hijau. Tunggu wajah muncul. Kalau layar terpotong, seret latar abu-abu ke kiri atau perkecil dengan roda mouse.
-5. Tekan tombol pink sebentar. Mata jadi ^ ^ dan muncul hati. Dua detik setelah dilepas, Mochi kembali seperti semula.
+1. Buka [proyek ESP32 baru](https://wokwi.com/projects/new/esp32).
+2. Salin isi [diagram.json](diagram.json) dan [sketch.ino](sketch.ino) ke tab dengan nama yang sama.
+3. Buka **Library Manager** dan tambahkan **U8g2** sesuai [libraries.txt](libraries.txt).
+4. Klik ▶ lalu tekan dan lepas tombol pink enam kali dengan jeda sekitar setengah detik. Serial Monitor menampilkan hitungan 1 sampai 6 dan OLED menampilkan **Baka!!**.
+5. Tunggu 5 detik dan tekan lagi. Hitungan mulai dari 1.
 
-## Ikuti sinyal dari tombol ke layar
-Pin adalah titik sambungan di papan. GPIO 18 membaca tombol. INPUT_PULLUP membuat nilainya HIGH saat dilepas. Saat ditekan, tombol menghubungkan pin ke GND (acuan 0 volt), jadi nilainya LOW.
-ESP32 menjalankan setup() sekali saat menyala. Lalu loop() terus membaca tombol, mengecek waktu dan menggambar ulang wajah.
-Layar OLED mendapat daya dari 3V3 ke VCC dan GND ke GND. Dua kabel I2C menghubungkan GPIO 21 ke SDA untuk data dan GPIO 22 ke SCL untuk mengatur waktu pengiriman.
-U8g2 membantu menggambar. clearBuffer() menyiapkan kanvas kosong, mata() menggambar satu mata dan pipi, lalu sendBuffer() mengirim seluruh gambar ke layar.
+## Rangkaian
 
-## Eksperimen
-Hentikan simulasi sebelum mengedit. Ubah satu angka, lalu klik ▶ lagi.
-- Ubah SENANG_MS dari 2000 ke 5000. Hitung durasi hati setelah tombol dilepas. Satu detik sama dengan 1000 milidetik.
-- Ubah KEDIP_MS dari 3000 ke 1000. millis() menghitung milidetik sejak mulai. Operator % memberi sisa pembagian, jadi selama 150 milidetik pertama tiap siklus mata tertutup.
-- Ubah mata(34,senang,kedip) menjadi mata(44,senang,kedip). Titik (0,0) ada di kiri atas. Angka x makin besar berarti makin ke kanan.
+| ESP32 | Komponen | Fungsi |
+| --- | --- | --- |
+| 3V3 dan GND | VCC dan GND OLED SSD1306 | Daya |
+| GPIO 21 | SDA OLED | Data I2C |
+| GPIO 22 | SCL OLED | Clock I2C |
+| GPIO 18 dan GND | Tombol | Input aktif saat LOW |
 
-Kalau muncul U8g2lib.h: No such file or directory, periksa Library Manager dan pilih U8g2 persis. Kalau layar kosong, cek lagi diagram.json dan pastikan simulasi berjalan.
+GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil selama 50 ms. Setiap transisi stabil dari HIGH ke LOW menambah satu elusan. Serial Monitor menggunakan 115200 baud.
+
+## Tahap B.4
+
+`loop()` memilih mood berdasarkan hitungan dan waktu sejak elusan terakhir. `gambarEkspresi()` menggambar wajah dengan U8g2. `LONELY` dan `SHOCKED` sudah ada di enum dan belum memiliki animasi.
