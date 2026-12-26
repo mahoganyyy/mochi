@@ -36,3 +36,20 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
 ## Tahap B.4
 
 `loop()` memilih mood berdasarkan hitungan dan waktu sejak elusan terakhir. `gambarEkspresi()` menggambar wajah dengan U8g2. `LONELY` dan `SHOCKED` sudah ada di enum dan belum memiliki animasi.
+
+## Rencana belajar B.5 · Kesepian dan kaget
+
+Tujuan latihan ini adalah membuat Mochi bereaksi berbeda terhadap elusan yang sama, tergantung apakah ia sedang terjaga atau tidur.
+
+- [ ] Gambar mata sayu untuk `LONELY` dan mata membulat untuk `SHOCKED` di `gambarEkspresi()`.
+- [ ] Tampilkan `LONELY` setelah 15 detik tanpa elusan dan `SLEEPY` setelah 30 detik. Periksa batas 30 detik lebih dulu.
+- [ ] Saat tombol ditekan, cek apakah Mochi sedang tidur sebelum memperbarui waktu elusan. Jika iya, tampilkan `SHOCKED` selama 800 ms dengan `millis()`, lalu beralih ke `HAPPY`. Biarkan tombol tetap responsif.
+
+### Uji di Wokwi
+
+| Percobaan | Hasil yang diharapkan |
+| --- | --- |
+| Biarkan Mochi selama 15 detik, lalu elus sekali | Kesepian lalu langsung senang |
+| Tunggu 30 detik sejak elusan terakhir, lalu elus sekali | Tidur, kaget sebentar, lalu senang |
+| Tahan tombol saat membangunkan Mochi | Serial Monitor mencatat satu elusan |
+| Tekan dan lepas enam kali dengan jeda sekitar setengah detik | Mochi tetap marah pada elusan keenam |
