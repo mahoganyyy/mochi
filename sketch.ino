@@ -1,7 +1,13 @@
+#include <Wire.h>
 #include <U8g2lib.h>
 // OLED 128 x 64, SCL di 22 dan SDA di 21
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C layar(U8G2_R0, U8X8_PIN_NONE, 22, 21);
+const unsigned long SHOCKED_MS = 800;
+bool kaget = false;
+unsigned long waktuKaget = 0;
 const unsigned long RESET_ELUSAN_MS = 5000;
+const unsigned long LONELY_MS = 15000;
+const unsigned long SLEEPY_MS = 30000;
 const int TOMBOL = 18;
 const int KEDIP_MS = 3000;
 const int SENANG_MS = 2000;
@@ -29,7 +35,27 @@ const unsigned long DEBOUNCE_MS = 50;
 void setup() {
     Serial.begin(115200);
     pinMode(TOMBOL, INPUT_PULLUP);
+    Serial.println("Mochi mulai");
+    Wire.begin(21, 22);
+    Wire.beginTransmission(0x3C);
+    int hasil = Wire.endTransmission();
+    if (hasil == 0) {
+        Serial.println("I2C 0x3C OK");
+    } else {
+        Serial.print("I2C 0x3C gagal, kode ");
+        Serial.println(hasil);
+    }
+    layar.setI2CAddress(0x3C << 1);
     layar.begin();
+    layar.clearBuffer();
+    layar.setDrawColor(1);
+    layar.drawFrame(0, 0, 128, 64);
+    layar.setFont(u8g2_font_6x10_tf);
+    layar.drawStr(31, 36, "TES OLED OK");
+    layar.sendBuffer();
+    Serial.println("Tes terkirim");
+    delay(2000);
+    terakhir = millis();
 }
 
 void mata(int x, bool senang, bool kedip) {
@@ -120,6 +146,29 @@ void gambarEkspresi() {
             layar.drawStr(46, 60, "Baka!!");
             break;
 
+        case LONELY:
+            // Mata kiri dan kanan
+            layar.drawFilledEllipse(34, 30, 6, 8);
+            layar.drawFilledEllipse(94, 30, 6, 8);
+
+            // Pantulan cahaya mata
+            layar.setDrawColor(0);
+            layar.drawDisc(32, 27, 2);
+            layar.drawDisc(92, 27, 2);
+            layar.setDrawColor(1);
+
+            // Alis sedih
+            layar.drawLine(23, 20, 43, 13);
+            layar.drawLine(85, 13, 105, 20);
+
+            // Air mata
+            layar.drawDisc(28, 42, 2);
+            layar.drawDisc(100, 42, 2);
+
+            // Tulisan
+            layar.drawStr(34, 60, "Miss you..");
+            break;
+
         case SLEEPY:
             mata(34, false, true);
             mata(94, false, true);
@@ -128,6 +177,24 @@ void gambarEkspresi() {
             layar.drawStr(46, 60, "Zzz...");
             break;
 
+        case SHOCKED:
+              // Mata membesar
+              layar.drawCircle(34, 28, 12);
+              layar.drawCircle(94, 28, 12);
+
+              // Pupil kecil
+              layar.drawDisc(34, 28, 3);
+              layar.drawDisc(94, 28, 3);
+
+              // Mulut terbuka
+              layar.drawCircle(64, 43, 5);
+
+              // Tanda seru
+              layar.drawStr(108, 12, "!!");
+
+              layar.drawStr(49, 60, "NANI?");
+              break;
+
         default:
             mata(34, false, false);
             mata(94, false, false);
@@ -135,13 +202,14 @@ void gambarEkspresi() {
             break;
     }
 
-    // Mulut Mochi
-    layar.drawCircle(60, 37, 4,
-        U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
+    if (mood != SHOCKED) {
+        // Mulut Mochi
+        layar.drawCircle(60, 37, 4,
+            U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
 
-    layar.drawCircle(68, 37, 4,
-        U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
-
+        layar.drawCircle(68, 37, 4,
+            U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
+    }
     layar.sendBuffer();
 }
 
@@ -168,6 +236,10 @@ void loop() {
 
             // Tombol baru ditekan
             if (tombolStabil == LOW) {
+                if (mood == SLEEPY) {
+                    kaget = true;
+                    waktuKaget = waktu;
+                }
                 jumlahElusan++;
                 terakhir = waktu;
                 pernah = true;
@@ -181,21 +253,31 @@ void loop() {
     tombolSebelumnya = tombolSekarang;
 
     // Tentukan mood Mochi
-    if (waktu - terakhir >= 30000) {
-      mood = SLEEPY;
+    if (kaget && waktu - waktuKaget >= SHOCKED_MS) {
+        kaget = false;
+        terakhir = waktu;
+    }
+    if (kaget) {
+        mood = SHOCKED;
+    }
+    else if (waktu - terakhir >= SLEEPY_MS) {
+        mood = SLEEPY;
+    }
+    else if (waktu - terakhir >= LONELY_MS) {
+        mood = LONELY;
     }
     else if (jumlahElusan >= 6) {
-      mood = ANGRY;
+        mood = ANGRY;
     }
     else if (jumlahElusan >= 3) {
-      mood = BLUSHING;
+        mood = BLUSHING;
     }
     else if (jumlahElusan >= 1 &&
-         waktu - terakhir < SENANG_MS) {
-      mood = HAPPY;
+            waktu - terakhir < SENANG_MS) {
+        mood = HAPPY;
     }
     else {
-    mood = NORMAL;
+        mood = NORMAL;
     }
 
     gambarEkspresi();
