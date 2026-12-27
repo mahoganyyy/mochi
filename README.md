@@ -21,7 +21,7 @@ Hitungan kembali ke nol setelah 5 detik tanpa elusan. Saat Mochi bangun, timer d
 1. Buka [proyek ESP32 baru](https://wokwi.com/projects/new/esp32).
 2. Salin isi [diagram.json](diagram.json) dan [sketch.ino](sketch.ino) ke tab dengan nama yang sama.
 3. Buka **Library Manager** dan tambahkan **U8g2** sesuai [libraries.txt](libraries.txt).
-4. Klik ▶. Tunggu layar tes selama 2 detik, lalu tekan dan lepas tombol pink enam kali dengan jeda sekitar setengah detik. Serial Monitor menampilkan hitungan 1 sampai 6 dan OLED menampilkan **Baka!!**.
+4. Klik ▶. Tunggu wajah Mochi muncul, lalu tekan dan lepas tombol pink enam kali dengan jeda sekitar setengah detik. Serial Monitor menampilkan hitungan 1 sampai 6 dan OLED menampilkan **Baka!!**.
 5. Tunggu 5 detik dan tekan lagi. Hitungan mulai dari 1.
 
 ## Rangkaian
@@ -41,8 +41,12 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
 - [x] Menahan tombol hanya menambah satu elusan.
 - [x] Setelah 5 detik tanpa elusan, hitungan berikutnya mulai dari 1.
 
-Saat mulai, periksa respons alamat 0x3C di Serial Monitor. Pastikan tulisan `TES OLED OK` juga terlihat di layar.
+## Chapter D · Animasi wajah
 
-## Selanjutnya · Chapter D
+[Coba Mochi di Wokwi](https://wokwi.com/projects/484398779089297409). Perhatikan mata saat mood masih `NORMAL`.
 
-Latihan pertama adalah menggerakkan kedua pupil saat Mochi dalam keadaan normal sambil mempertahankan kedipan dan respons tombol.
+- [x] **D.1 · Melirik.** Setiap 500 ms, Mochi memilih target antara −3 dan +3 piksel. Kedua pupil bergerak satu piksel per langkah menuju target.
+- [x] **D.2 · Berkedip.** Kelopak menutup selama 120 ms, diam selama 80 ms, lalu membuka selama 120 ms. Jeda antarkedipan biasa diacak antara 2 dan 6 detik. Peluang kedipan ganda sebesar 20%.
+- [ ] **D.3 · Animasi napas.** Materi sudah dibahas dan praktik masih tertunda. Mulai dengan `const unsigned long PERIODE_NAPAS = 4000;` dan amplitudo 2 piksel. Gunakan `sin()` untuk menggeser mata, pipi, dan mulut bersama-sama. Biarkan tulisan tetap di tempatnya.
+
+Saat menguji D.3, ingat bahwa nilai Y yang lebih kecil menggeser gambar ke atas. Pastikan Mochi tetap melirik, berkedip, dan merespons tombol selama animasi.

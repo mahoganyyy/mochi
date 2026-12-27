@@ -1,4 +1,3 @@
-#include <Wire.h>
 #include <U8g2lib.h>
 // OLED 128 x 64, SCL di 22 dan SDA di 21
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C layar(U8G2_R0, U8X8_PIN_NONE, 22, 21);
@@ -32,51 +31,165 @@ int tombolStabil = HIGH;
 unsigned long waktuDebounce = 0;
 const unsigned long DEBOUNCE_MS = 50;
 
+// Animasi pupil
+int pupilX = 0;
+int targetPupilX = 0;
+
+unsigned long waktuLirik = 0;
+unsigned long waktuGerak = 0;
+
+const unsigned long INTERVAL_LIRIK = 500;
+const unsigned long INTERVAL_GERAK = 40;
+
+// Animasi kedipan
+bool sedangKedip = false;
+bool kedipGanda = false;
+
+unsigned long waktuMulaiKedip = 0;
+unsigned long waktuTerakhirKedip = 0;
+unsigned long intervalKedip = 3000;
+
+int kelopak = 0;
+
 void setup() {
     Serial.begin(115200);
     pinMode(TOMBOL, INPUT_PULLUP);
     Serial.println("Mochi mulai");
-    Wire.begin(21, 22);
-    Wire.beginTransmission(0x3C);
-    int hasil = Wire.endTransmission();
-    if (hasil == 0) {
-        Serial.println("I2C 0x3C OK");
-    } else {
-        Serial.print("I2C 0x3C gagal, kode ");
-        Serial.println(hasil);
-    }
-    layar.setI2CAddress(0x3C << 1);
     layar.begin();
-    layar.clearBuffer();
-    layar.setDrawColor(1);
-    layar.drawFrame(0, 0, 128, 64);
-    layar.setFont(u8g2_font_6x10_tf);
-    layar.drawStr(31, 36, "TES OLED OK");
-    layar.sendBuffer();
-    Serial.println("Tes terkirim");
-    delay(2000);
-    terakhir = millis();
+    Serial.println("OLED siap diuji");
+}
+
+void animasiPupil() {
+    unsigned long waktu = millis();
+
+    // Bergerak hanya ketika mood normal
+    if (mood != NORMAL) {
+        pupilX = 0;
+        targetPupilX = 0;
+        return;
+    }
+
+    // Pilih arah pandangan
+    if (waktu - waktuLirik >= INTERVAL_LIRIK) {
+
+        targetPupilX = random(-3, 4);
+        waktuLirik = waktu;
+    }
+
+    // Gerakkan pupil secara bertahap
+    if (waktu - waktuGerak >= INTERVAL_GERAK) {
+
+        if (pupilX < targetPupilX) {
+            pupilX++;
+        }
+        else if (pupilX > targetPupilX) {
+            pupilX--;
+        }
+
+        waktuGerak = waktu;
+    }
+}
+
+void animasiKedip() {
+    unsigned long waktu = millis();
+
+    if (mood != NORMAL) {
+        kelopak = 0;
+        sedangKedip = false;
+        kedipGanda = false;
+        waktuTerakhirKedip = waktu;
+        return;
+    }
+
+    // Mulai berkedip
+    if (!sedangKedip &&
+        waktu - waktuTerakhirKedip >= intervalKedip) {
+        sedangKedip = true;
+        waktuMulaiKedip = waktu;
+    }
+
+    if (sedangKedip) {
+        unsigned long durasi = waktu - waktuMulaiKedip;
+
+        if (durasi < 120) {
+            // Mata menutup
+            kelopak = map(durasi, 0, 120, 0, 12);
+        }
+        else if (durasi < 200) {
+            // Mata tertutup
+            kelopak = 12;
+        }
+        else if (durasi < 320) {
+            // Mata membuka
+            kelopak = map(durasi, 200, 320, 12, 0);
+        }
+        else {
+            // Kedipan selesai
+            kelopak = 0;
+            sedangKedip = false;
+            waktuTerakhirKedip = waktu;
+
+            if (!kedipGanda && random(100) < 20) {
+                kedipGanda = true;
+                intervalKedip = 180;
+            }
+            else {
+                kedipGanda = false;
+                intervalKedip = random(2000, 6001);
+            }
+        }
+    }
 }
 
 void mata(int x, bool senang, bool kedip) {
-  if (senang) {
-    layar.drawLine(x-8,32,x,23);
-    layar.drawLine(x,23,x+8,32);
-  } else if (kedip) {
-    layar.drawHLine(x-7,30,15);
-  } else {
-    layar.drawFilledEllipse(x,28,8,11);
-    layar.setDrawColor(0);
-    layar.drawDisc(x-3,24,3);
-    layar.drawDisc(x+3,32,1);
-    layar.setDrawColor(1);
-  }
-  // Pipi merona
-  for(int i=-5;i<=5;i+=5) layar.drawLine(x+i,43,x+i+2,39);
+
+    if (senang) {
+        layar.drawLine(x-8, 32, x, 23);
+        layar.drawLine(x, 23, x+8, 32);
+
+    }
+    else if (kedip || kelopak >= 12) {
+        layar.drawHLine(x-7, 30, 15);
+    }
+    else {
+        // Bagian putih mata
+        layar.drawFilledEllipse(x, 28, 10, 12);
+
+        // Pupil
+        layar.setDrawColor(0);
+        layar.drawDisc(x + pupilX, 28, 6);
+
+        // Pantulan cahaya
+        layar.setDrawColor(1);
+        layar.drawDisc(x + pupilX - 2, 25, 2);
+        layar.drawDisc(x + pupilX + 2, 31, 1);
+
+        // Animasi kelopak mata
+        if (kelopak > 0) {
+            layar.setDrawColor(0);
+
+            // Kelopak atas
+            layar.drawBox(x-11, 16, 23, kelopak);
+
+            // Kelopak bawah
+            layar.drawBox(
+                x-11,
+                41-kelopak,
+                23,
+                kelopak
+            );
+
+            layar.setDrawColor(1);
+        }
+    }
+
+    // Pipi merona
+    for (int i = -5; i <= 5; i += 5) {
+        layar.drawLine(x+i, 45, x+i+2, 41);
+    }
 }
 
 void gambarEkspresi() {
-    bool kedip = millis() % KEDIP_MS < 150;
 
     layar.clearBuffer();
     layar.setFont(u8g2_font_6x10_tf);
@@ -84,8 +197,8 @@ void gambarEkspresi() {
     switch (mood) {
 
         case NORMAL:
-            mata(34, false, kedip);
-            mata(94, false, kedip);
+            mata(34, false, false);
+            mata(94, false, false);
             layar.drawStr(49, 60, "Mochi");
             break;
 
@@ -280,6 +393,9 @@ void loop() {
         mood = NORMAL;
     }
 
+    animasiPupil();
+    animasiKedip();
     gambarEkspresi();
+
     delay(20);
 }
