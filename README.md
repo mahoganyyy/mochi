@@ -50,7 +50,8 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
 - [x] **D.3 · Animasi napas.** Saat Mochi dalam keadaan NORMAL, mata, pipi, dan mulut bergerak bersama hingga 2 piksel ke atas dan ke bawah setiap 4 detik. Tulisan tetap di tempatnya. `layar.sendBuffer()` mengirim gambar lengkap ke OLED setelah semua bagian wajah digambar.
 - [x] **D.4.1 · Telinga kucing.** Dua pasang segitiga membentuk tepi dan bagian dalam telinga.
 - [x] **D.4.2 · Gerakan telinga.** Telinga mengikuti napas, bergoyang saat senang, terlipat saat tidur, dan tegak saat kaget.
-- [ ] **D.5 · Hati melayang.** Setiap elusan memunculkan hati kecil yang bergerak ke atas di samping wajah.
+- [x] **D.5.1 · Hati melayang.** Saat Mochi dielus, satu hati kecil bergoyang sambil naik di sisi kiri wajah selama 1,5 detik. Elusan berikutnya mengulang animasi dari bawah.
+- [ ] **D.5.2 · Beberapa hati sekaligus.** Gunakan `struct` dan array untuk menyimpan posisi dan waktu muncul tiap hati.
 
 ### Panduan uji D.3 di Wokwi
 

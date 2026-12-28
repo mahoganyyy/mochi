@@ -52,6 +52,16 @@ int napasY = 0;
 const float AMPLITUDO_NAPAS = 2.0;
 const unsigned long PERIODE_NAPAS = 4000;
 
+// Floating Heart
+bool hatiAktif = false;
+
+int hatiX = 12;
+int hatiY = 45;
+
+unsigned long waktuHati = 0;
+
+const unsigned long DURASI_HATI = 1500;
+
 void setup() {
     Serial.begin(115200);
     pinMode(TOMBOL, INPUT_PULLUP);
@@ -208,6 +218,52 @@ void mata(int x, bool senang, bool kedip) {
             x+i+2, y+13
         );
     }
+}
+
+void gambarHati(int x, int y) {
+
+    // Lingkaran kiri
+    layar.drawDisc(x-2, y, 2);
+
+    // Lingkaran kanan
+    layar.drawDisc(x+2, y, 2);
+
+    // Bagian bawah hati
+    layar.drawTriangle(
+        x-4, y+1,
+        x+4, y+1,
+        x, y+5
+    );
+}
+
+void animasiHati() {
+
+    if (!hatiAktif) {
+        return;
+    }
+
+    unsigned long umur = millis() - waktuHati;
+
+    if (umur >= DURASI_HATI) {
+        hatiAktif = false;
+        return;
+    }
+
+    // Bergerak ke atas
+    hatiY = map(
+        umur,
+        0,
+        DURASI_HATI,
+        45,
+        3
+    );
+
+    // Bergoyang ke kiri dan kanan
+    hatiX = 12 + round(
+        sin(umur * 2.0 * PI / 800.0) * 3
+    );
+
+    gambarHati(hatiX, hatiY);
 }
 
 void gambarTelinga() {
@@ -429,6 +485,7 @@ void gambarEkspresi() {
           U8G2_DRAW_LOWER_RIGHT
         );
     }
+    animasiHati();
     layar.sendBuffer();
 }
 
@@ -460,6 +517,8 @@ void loop() {
                     waktuKaget = waktu;
                 }
                 jumlahElusan++;
+                hatiAktif = true;
+                waktuHati = waktu;
                 terakhir = waktu;
                 pernah = true;
 
