@@ -34,22 +34,23 @@ const unsigned long DEBOUNCE_MS = 50;
 // Animasi pupil
 int pupilX = 0;
 int targetPupilX = 0;
-
 unsigned long waktuLirik = 0;
 unsigned long waktuGerak = 0;
-
 const unsigned long INTERVAL_LIRIK = 500;
 const unsigned long INTERVAL_GERAK = 40;
 
 // Animasi kedipan
 bool sedangKedip = false;
 bool kedipGanda = false;
-
 unsigned long waktuMulaiKedip = 0;
 unsigned long waktuTerakhirKedip = 0;
 unsigned long intervalKedip = 3000;
-
 int kelopak = 0;
+
+// Animasi pernapasan
+int napasY = 0;
+const float AMPLITUDO_NAPAS = 2.0;
+const unsigned long PERIODE_NAPAS = 4000;
 
 void setup() {
     Serial.begin(115200);
@@ -141,40 +142,57 @@ void animasiKedip() {
     }
 }
 
+void animasiNapas() {
+    if (mood != NORMAL) {
+        napasY = 0;
+        return;
+    }
+    unsigned long waktu = millis();
+
+    float sudut = 2.0 * PI *
+                  (waktu % PERIODE_NAPAS) /
+                  PERIODE_NAPAS;
+    napasY = round(sin(sudut) * AMPLITUDO_NAPAS);
+}
+
 void mata(int x, bool senang, bool kedip) {
+    int y = 28 + napasY;
 
     if (senang) {
-        layar.drawLine(x-8, 32, x, 23);
-        layar.drawLine(x, 23, x+8, 32);
-
+        layar.drawLine(x-8, y+4, x, y-5);
+        layar.drawLine(x, y-5, x+8, y+4);
     }
     else if (kedip || kelopak >= 12) {
-        layar.drawHLine(x-7, 30, 15);
+        layar.drawHLine(x-7, y+2, 15);
     }
     else {
         // Bagian putih mata
-        layar.drawFilledEllipse(x, 28, 10, 12);
+        layar.drawFilledEllipse(x, y, 10, 12);
 
         // Pupil
         layar.setDrawColor(0);
-        layar.drawDisc(x + pupilX, 28, 6);
+        layar.drawDisc(x + pupilX, y, 6);
 
         // Pantulan cahaya
         layar.setDrawColor(1);
-        layar.drawDisc(x + pupilX - 2, 25, 2);
-        layar.drawDisc(x + pupilX + 2, 31, 1);
+        layar.drawDisc(x + pupilX - 2, y-3, 2);
+        layar.drawDisc(x + pupilX + 2, y+3, 1);
 
-        // Animasi kelopak mata
+        // Kelopak mata
         if (kelopak > 0) {
+
             layar.setDrawColor(0);
 
-            // Kelopak atas
-            layar.drawBox(x-11, 16, 23, kelopak);
-
-            // Kelopak bawah
             layar.drawBox(
                 x-11,
-                41-kelopak,
+                y-12,
+                23,
+                kelopak
+            );
+
+            layar.drawBox(
+                x-11,
+                y+13-kelopak,
                 23,
                 kelopak
             );
@@ -185,7 +203,10 @@ void mata(int x, bool senang, bool kedip) {
 
     // Pipi merona
     for (int i = -5; i <= 5; i += 5) {
-        layar.drawLine(x+i, 45, x+i+2, 41);
+        layar.drawLine(
+            x+i, y+17,
+            x+i+2, y+13
+        );
     }
 }
 
@@ -315,14 +336,21 @@ void gambarEkspresi() {
             break;
     }
 
+    // Mulut Mochi
     if (mood != SHOCKED) {
-        // Mulut Mochi
-        layar.drawCircle(60, 37, 4,
-            U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
 
-        layar.drawCircle(68, 37, 4,
-            U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
-    }
+        layar.drawCircle(
+          60, 37 + napasY, 4,
+          U8G2_DRAW_LOWER_LEFT |
+          U8G2_DRAW_LOWER_RIGHT
+        );
+
+        layar.drawCircle(
+          68, 37 + napasY, 4,
+          U8G2_DRAW_LOWER_LEFT |
+          U8G2_DRAW_LOWER_RIGHT
+        );
+    }   
     layar.sendBuffer();
 }
 
@@ -395,6 +423,8 @@ void loop() {
 
     animasiPupil();
     animasiKedip();
+    animasiNapas();
+
     gambarEkspresi();
 
     delay(20);
