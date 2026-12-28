@@ -48,7 +48,9 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
 - [x] **D.1 · Melirik.** Setiap 500 ms, Mochi memilih target antara −3 dan +3 piksel. Kedua pupil bergerak satu piksel per langkah menuju target.
 - [x] **D.2 · Berkedip.** Kelopak menutup selama 120 ms, diam selama 80 ms, lalu membuka selama 120 ms. Jeda antarkedipan biasa diacak antara 2 dan 6 detik. Peluang kedipan ganda sebesar 20%.
 - [x] **D.3 · Animasi napas.** Saat Mochi dalam keadaan NORMAL, mata, pipi, dan mulut bergerak bersama hingga 2 piksel ke atas dan ke bawah setiap 4 detik. Tulisan tetap di tempatnya. `layar.sendBuffer()` mengirim gambar lengkap ke OLED setelah semua bagian wajah digambar.
-- [ ] **D.4 · Telinga kucing.** Gambar sepasang telinga yang bergerak mengikuti suasana hati Mochi.
+- [x] **D.4.1 · Telinga kucing.** Dua pasang segitiga membentuk tepi dan bagian dalam telinga.
+- [x] **D.4.2 · Gerakan telinga.** Telinga mengikuti napas, bergoyang saat senang, terlipat saat tidur, dan tegak saat kaget.
+- [ ] **D.5 · Hati melayang.** Setiap elusan memunculkan hati kecil yang bergerak ke atas di samping wajah.
 
 ### Panduan uji D.3 di Wokwi
 

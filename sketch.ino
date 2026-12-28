@@ -210,9 +210,87 @@ void mata(int x, bool senang, bool kedip) {
     }
 }
 
+void gambarTelinga() {
+    int turun = 0;
+    int miring = 0;
+    unsigned long waktu = millis();
+
+    switch (mood) {
+        case NORMAL:
+            turun = 2 + napasY;
+            break;
+
+        case HAPPY:
+            turun = 2 + round(sin(
+                (waktu % 400UL) * 2.0 * PI / 400
+            ) * 2);
+            break;
+
+        case BLUSHING:
+            turun = 3;
+            miring = 2;
+            break;
+
+        case ANGRY:
+            turun = 3;
+            miring = 6;
+            break;
+
+        case LONELY:
+            turun = 6;
+            miring = 3;
+            break;
+
+        case SLEEPY:
+            turun = 8;
+            miring = 5;
+            break;
+
+        case SHOCKED:
+            turun = 0;
+            miring = -3;
+            break;
+    }
+
+    // Telinga kiri
+    layar.drawTriangle(
+        28, 12,
+        31 - miring, 1 + turun,
+        45, 12
+    );
+
+    // Telinga kanan
+    layar.drawTriangle(
+        83, 12,
+        97 + miring, 1 + turun,
+        100, 12
+    );
+
+    // Bagian dalam telinga
+    if (turun < 6) {
+
+        layar.setDrawColor(0);
+
+        layar.drawTriangle(
+            31, 11,
+            33 - miring, 5 + turun,
+            40, 11
+        );
+
+        layar.drawTriangle(
+            88, 11,
+            95 + miring, 5 + turun,
+            97, 11
+        );
+
+        layar.setDrawColor(1);
+    }
+}
+
 void gambarEkspresi() {
 
     layar.clearBuffer();
+    gambarTelinga();
     layar.setFont(u8g2_font_6x10_tf);
 
     switch (mood) {
@@ -350,7 +428,7 @@ void gambarEkspresi() {
           U8G2_DRAW_LOWER_LEFT |
           U8G2_DRAW_LOWER_RIGHT
         );
-    }   
+    }
     layar.sendBuffer();
 }
 
