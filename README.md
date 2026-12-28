@@ -50,3 +50,16 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
 - [ ] **D.3 · Animasi napas.** Materi sudah dibahas dan praktik masih tertunda. Mulai dengan `const unsigned long PERIODE_NAPAS = 4000;` dan amplitudo 2 piksel. Gunakan `sin()` untuk menggeser mata, pipi, dan mulut bersama-sama. Biarkan tulisan tetap di tempatnya.
 
 Saat menguji D.3, ingat bahwa nilai Y yang lebih kecil menggeser gambar ke atas. Pastikan Mochi tetap melirik, berkedip, dan merespons tombol selama animasi.
+
+### Panduan uji D.3 di Wokwi
+
+Setelah animasi dipasang, amati pusat mata saat Mochi dalam keadaan `NORMAL`. Dengan posisi awal Y = 28, satu siklus napas seharusnya mengikuti pola ini.
+
+| Waktu dalam siklus | 0 dtk | 1 dtk | 2 dtk | 3 dtk | 4 dtk |
+| --- | --- | --- | --- | --- | --- |
+| Koordinat Y | 28 | 30 | 28 | 26 | 28 |
+| Posisi | Tengah | Bawah | Tengah | Atas | Tengah |
+
+- [ ] Amati dua siklus penuh. Jarak antara mata dan mulut harus tetap sama.
+- [ ] Tekan tombol saat wajah bergerak. Ekspresi senang harus muncul tanpa menunggu siklus selesai.
+- [ ] Tunggu sampai Mochi kembali normal dan pastikan gerakan napas berlanjut.
