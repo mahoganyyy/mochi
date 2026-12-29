@@ -65,3 +65,24 @@ Amati pusat mata saat Mochi dalam keadaan `NORMAL`. Dengan posisi awal Y = 28, s
 - [ ] Amati dua siklus penuh. Jarak antara mata dan mulut harus tetap sama.
 - [ ] Tekan tombol saat wajah bergerak. Ekspresi senang harus muncul tanpa menunggu siklus selesai.
 - [ ] Tunggu sampai Mochi kembali normal dan pastikan gerakan napas berlanjut.
+
+### Persiapan D.5.2 · Dua hati dari dua elusan
+
+Di D.5.1, setiap elusan memperbarui satu variabel `waktuHati`. Itu sebabnya hati pertama kembali ke bawah saat tombol ditekan lagi. Agar dua hati bisa terbang bersamaan, masing-masing perlu menyimpan waktu mulai sendiri.
+
+Contoh untuk latihan berikutnya, belum diterapkan di `sketch.ino`:
+
+```cpp
+struct Hati {
+    bool aktif;
+    int x;
+    unsigned long mulai;
+};
+
+Hati hati[2] = {};
+```
+
+- `struct Hati` mengelompokkan status, posisi horizontal, dan waktu mulai satu hati.
+- Array `hati[2]` menyediakan dua tempat. Indeks C++ dimulai dari nol, jadi hati pertama ada di `hati[0]` dan hati kedua di `hati[1]`.
+
+**Target uji di Wokwi** — Elus Mochi dua kali dengan jeda 500 ms. Saat hati kedua muncul, hati pertama seharusnya sudah bergerak naik selama setengah detik. Jika keduanya bertahan 1,5 detik, hati pertama akan hilang 500 ms lebih dulu.
