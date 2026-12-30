@@ -86,3 +86,24 @@ Hati hati[2] = {};
 - Array `hati[2]` menyediakan dua tempat. Indeks C++ dimulai dari nol, jadi hati pertama ada di `hati[0]` dan hati kedua di `hati[1]`.
 
 **Target uji di Wokwi** — Elus Mochi dua kali dengan jeda 500 ms. Saat hati kedua muncul, hati pertama seharusnya sudah bergerak naik selama setengah detik. Jika keduanya bertahan 1,5 detik, hati pertama akan hilang 500 ms lebih dulu.
+
+#### Latihan membaca umur tiap hati
+
+Misalkan ESP32 mendeteksi elusan pertama saat `millis()` bernilai 1000 dan elusan kedua saat nilainya 1500. Hitung umur setiap hati dengan `waktu - hati[i].mulai`.
+
+| Waktu ESP32 | Hati pertama | Hati kedua |
+| --- | --- | --- |
+| 1000 ms | Baru muncul | Belum muncul |
+| 1500 ms | 500 ms | Baru muncul |
+| 2000 ms | 1000 ms | 500 ms |
+| 2500 ms | Hilang | 1000 ms |
+| 3000 ms | Sudah hilang | Hilang |
+
+**Coba prediksi** — Kalau elusan ketiga terdeteksi pada 2600 ms, tempat mana yang bisa dipakai lagi tanpa mengganggu hati yang masih bergerak?
+
+<details>
+<summary>Lihat jawaban</summary>
+
+Pakai `hati[0]`. Hati pertama sudah hilang pada 2500 ms. Perbarui waktu mulai di tempat itu saja agar `hati[1]` tetap bergerak sampai 3000 ms.
+
+</details>
