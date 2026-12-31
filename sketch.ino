@@ -23,9 +23,16 @@ enum Ekspresi {
 };
 
 Ekspresi mood = NORMAL;
+// Random Cute Reactions
+enum Reaksi {
+    TIDAK_ADA,
+    BERSIN,
+    MENGUAP,
+    SENYUM
+};
 
-enum Reaksi { TIDAK_ADA, BERSIN, MENGUAP, SENYUM };
 Reaksi reaksi = TIDAK_ADA;
+
 unsigned long waktuReaksi = 0;
 unsigned long mulaiReaksi = 0;
 unsigned long durasiReaksi = 0;
@@ -80,11 +87,14 @@ const int MAX_HATI = 5;
 
 Hati hati[MAX_HATI] = {};
 
+// Random Wink
 bool sedangWink = false;
 bool winkKiri = true;
+
 unsigned long waktuWink = 0;
 unsigned long waktuMulaiWink = 0;
 unsigned long intervalWink = 5000;
+
 const unsigned long DURASI_WINK = 600;
 
 void setup() {
@@ -127,12 +137,19 @@ void animasiPupil() {
 }
 
 void animasiKedip() {
-    if (sedangWink || reaksi != TIDAK_ADA) {
+      if (reaksi != TIDAK_ADA) {
+        sedangKedip = false;
+        kelopak = 0;
+        waktuTerakhirKedip = millis();
+        return;
+    }
+      if (sedangWink) {
         kelopak = 0;
         sedangKedip = false;
         waktuTerakhirKedip = millis();
         return;
     }
+
     unsigned long waktu = millis();
 
     if (mood != NORMAL) {
@@ -337,6 +354,14 @@ void animasiHati() {
     }
 }
 
+bool bolehGerakTelinga() {
+    return mood == NORMAL &&
+           !sedangTransisi &&
+           reaksi == TIDAK_ADA &&
+           !sedangWink &&
+           !sedangKedip;
+}
+
 void gambarTelinga() {
     int turun = 0;
     int miring = 0;
@@ -379,30 +404,51 @@ void gambarTelinga() {
             break;
     }
 
+    // Telinga kiri
+    // Ear Twitch
     static unsigned long awal = 0;
     static unsigned long jeda = 3000;
     static bool aktif = false;
     static bool kiri = true;
+
     unsigned long kini = millis();
     int gerak = 0;
 
     if (mood != NORMAL || sedangTransisi) {
+
         awal = kini;
         aktif = false;
+
     } else {
+
         unsigned long umur = kini - awal;
-        if (umur >= jeda) {
+
+        if (!bolehGerakTelinga()) {
+            aktif = false;
+        }
+
+        if (umur >= jeda && bolehGerakTelinga()) {
+
             aktif = true;
             kiri = random(2) == 0;
+
             awal = kini;
             jeda = random(4000, 7001);
             umur = 0;
-            Serial.println(kiri ? "Telinga kiri" : "Telinga kanan");
+
+            Serial.println(
+                kiri ? "Telinga kiri" : "Telinga kanan"
+            );
         }
+
         if (aktif && umur < 360) {
-            gerak = round(5 * sin(PI * umur / 360.0));
+
+            gerak = round(
+                5 * sin(PI * umur / 360.0)
+            );
         }
     }
+
     int geserKiri = kiri ? gerak : 0;
     int geserKanan = kiri ? 0 : gerak;
 
@@ -466,107 +512,189 @@ void animasiTransisi() {
 
     unsigned long durasi =
         millis() - waktuTransisi;
+
     if (durasi >= DURASI_TRANSISI) {
+
         sedangTransisi = false;
         kelopak = 0;
         return;
     }
 
-    float progress = (float)durasi / DURASI_TRANSISI;
-    float easing = 1.0 - (1.0 - progress) * (1.0 - progress);
+    // Progress animasi 0.0 sampai 1.0
+    float progress =
+        (float)durasi / DURASI_TRANSISI;
+
+    // Ease Out Quadratic
+    float easing =
+        1.0 - (1.0 - progress)
+            * (1.0 - progress);
+
+    // Mengatur keterbukaan mata
     kelopak = round(12 * (1.0 - easing));
 }
 
 void animasiWink() {
-    if (reaksi != TIDAK_ADA) {
+      if (reaksi != TIDAK_ADA) {
         sedangWink = false;
         waktuWink = millis();
         return;
     }
+
     unsigned long waktu = millis();
+
+    // Hanya wink ketika normal
     if (mood != NORMAL || sedangTransisi) {
+
         sedangWink = false;
         waktuWink = waktu;
         return;
     }
-    if (!sedangWink && !sedangKedip && waktu - waktuWink >= intervalWink) {
+
+    // Mulai wink
+    if (!sedangWink &&
+        !sedangKedip &&
+        waktu - waktuWink >= intervalWink) {
+
         sedangWink = true;
         waktuMulaiWink = waktu;
+
+        // Pilih mata secara acak
         winkKiri = random(2) == 0;
+
         Serial.println("Mochi wink!");
     }
-    if (sedangWink && waktu - waktuMulaiWink >= DURASI_WINK) {
+
+    // Akhiri wink
+    if (sedangWink &&
+        waktu - waktuMulaiWink >= DURASI_WINK) {
+
         sedangWink = false;
         waktuWink = waktu;
+
         intervalWink = random(4000, 10001);
     }
 }
 
 void updateReaksi() {
+
     unsigned long waktu = millis();
+
+    // Batalkan reaksi ketika mood berubah
     if (mood != NORMAL || sedangTransisi) {
         reaksi = TIDAK_ADA;
         waktuReaksi = waktu;
         return;
     }
+
+    // Periksa reaksi yang sedang berlangsung
     if (reaksi != TIDAK_ADA) {
+
         if (waktu - mulaiReaksi >= durasiReaksi) {
+
             reaksi = TIDAK_ADA;
             waktuReaksi = waktu;
             intervalReaksi = random(5000, 10001);
         }
+
         return;
     }
-    if (waktu - waktuReaksi < intervalReaksi) return;
-    if (sedangWink || sedangKedip) return;
 
-    switch (random(3)) {
+    // Tunggu sampai waktunya bereaksi
+    if (waktu - waktuReaksi < intervalReaksi) {
+        return;
+    }
+
+    // Hindari bentrok dengan animasi mata
+    if (sedangWink || sedangKedip) {
+        return;
+    }
+
+    int pilihan = random(3);
+
+    switch (pilihan) {
+
         case 0:
             reaksi = BERSIN;
             durasiReaksi = 800;
             Serial.println("Mochi bersin!");
             break;
+
         case 1:
             reaksi = MENGUAP;
             durasiReaksi = 1500;
             Serial.println("Mochi menguap!");
             break;
+
         case 2:
             reaksi = SENYUM;
             durasiReaksi = 1000;
             Serial.println("Mochi senyum!");
             break;
     }
+
     mulaiReaksi = waktu;
 }
 
 void gambarReaksi() {
+
     switch (reaksi) {
+
         case BERSIN:
+
+            // Mata kiri >
             layar.drawLine(25, 21, 41, 29);
             layar.drawLine(41, 29, 25, 37);
+
+            // Mata kanan <
             layar.drawLine(103, 21, 87, 29);
             layar.drawLine(87, 29, 103, 37);
+
+            // Mulut
             layar.drawDisc(64, 39, 4);
+
+            // Efek bersin
             layar.drawLine(72, 37, 78, 34);
             layar.drawLine(73, 40, 81, 40);
             layar.drawLine(72, 43, 78, 46);
+
             layar.drawStr(46, 60, "Achoo!");
             break;
+
         case MENGUAP:
+
+            // Mata tertutup
             layar.drawHLine(25, 29, 19);
             layar.drawHLine(85, 29, 19);
-            layar.drawFilledEllipse(64, 38, 6, 9);
+
+            // Mulut menguap
+            layar.drawFilledEllipse(
+                64, 38, 6, 9
+            );
+
+            // Air mata kecil
             layar.drawDisc(23, 34, 2);
+
             layar.drawStr(43, 60, "Yaaawn~");
             break;
+
         case SENYUM:
+
+            // Mata bahagia
             mata(34, true, false);
             mata(94, true, false);
-            layar.drawCircle(64, 34, 9, U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
+
+            // Mulut tersenyum
+            layar.drawCircle(
+                64, 34, 9,
+                U8G2_DRAW_LOWER_LEFT |
+                U8G2_DRAW_LOWER_RIGHT
+            );
+
             layar.drawHLine(55, 34, 19);
+
             layar.drawStr(49, 60, "Hehe~");
             break;
+
         default:
             break;
     }
@@ -577,6 +705,8 @@ void gambarEkspresi() {
     layar.clearBuffer();
     gambarTelinga();
     layar.setFont(u8g2_font_6x10_tf);
+
+    // Prioritaskan reaksi spontan
     if (reaksi != TIDAK_ADA) {
         gambarReaksi();
         animasiHati();
@@ -587,10 +717,15 @@ void gambarEkspresi() {
     switch (mood) {
 
         case NORMAL:
-            mata(34, false, sedangWink && winkKiri);
-            mata(94, false, sedangWink && !winkKiri);
-            layar.drawStr(49, 60, "Mochi");
-            break;
+          // Mata kiri
+          mata(34, false, sedangWink && winkKiri);
+
+          // Mata kanan
+          mata(94, false, sedangWink && !winkKiri);
+
+          layar.drawStr(49, 60, "Mochi");
+
+          break;
 
         case HAPPY:
             mata(34, true, false);
@@ -793,13 +928,16 @@ void loop() {
     }
 
     cekTransisi();
+
     updateReaksi();
+
     animasiPupil();
     animasiWink();
     animasiKedip();
     animasiNapas();
     animasiTransisi();
+
     gambarEkspresi();
+
     delay(20);
 }
-
