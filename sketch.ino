@@ -24,6 +24,13 @@ enum Ekspresi {
 
 Ekspresi mood = NORMAL;
 
+enum Reaksi { TIDAK_ADA, BERSIN, MENGUAP, SENYUM };
+Reaksi reaksi = TIDAK_ADA;
+unsigned long waktuReaksi = 0;
+unsigned long mulaiReaksi = 0;
+unsigned long durasiReaksi = 0;
+unsigned long intervalReaksi = 7000;
+
 // Transisi ekspresi
 Ekspresi moodSebelumnya = NORMAL;
 
@@ -120,7 +127,7 @@ void animasiPupil() {
 }
 
 void animasiKedip() {
-    if (sedangWink) {
+    if (sedangWink || reaksi != TIDAK_ADA) {
         kelopak = 0;
         sedangKedip = false;
         waktuTerakhirKedip = millis();
@@ -471,6 +478,11 @@ void animasiTransisi() {
 }
 
 void animasiWink() {
+    if (reaksi != TIDAK_ADA) {
+        sedangWink = false;
+        waktuWink = millis();
+        return;
+    }
     unsigned long waktu = millis();
     if (mood != NORMAL || sedangTransisi) {
         sedangWink = false;
@@ -490,11 +502,87 @@ void animasiWink() {
     }
 }
 
+void updateReaksi() {
+    unsigned long waktu = millis();
+    if (mood != NORMAL || sedangTransisi) {
+        reaksi = TIDAK_ADA;
+        waktuReaksi = waktu;
+        return;
+    }
+    if (reaksi != TIDAK_ADA) {
+        if (waktu - mulaiReaksi >= durasiReaksi) {
+            reaksi = TIDAK_ADA;
+            waktuReaksi = waktu;
+            intervalReaksi = random(5000, 10001);
+        }
+        return;
+    }
+    if (waktu - waktuReaksi < intervalReaksi) return;
+    if (sedangWink || sedangKedip) return;
+
+    switch (random(3)) {
+        case 0:
+            reaksi = BERSIN;
+            durasiReaksi = 800;
+            Serial.println("Mochi bersin!");
+            break;
+        case 1:
+            reaksi = MENGUAP;
+            durasiReaksi = 1500;
+            Serial.println("Mochi menguap!");
+            break;
+        case 2:
+            reaksi = SENYUM;
+            durasiReaksi = 1000;
+            Serial.println("Mochi senyum!");
+            break;
+    }
+    mulaiReaksi = waktu;
+}
+
+void gambarReaksi() {
+    switch (reaksi) {
+        case BERSIN:
+            layar.drawLine(25, 21, 41, 29);
+            layar.drawLine(41, 29, 25, 37);
+            layar.drawLine(103, 21, 87, 29);
+            layar.drawLine(87, 29, 103, 37);
+            layar.drawDisc(64, 39, 4);
+            layar.drawLine(72, 37, 78, 34);
+            layar.drawLine(73, 40, 81, 40);
+            layar.drawLine(72, 43, 78, 46);
+            layar.drawStr(46, 60, "Achoo!");
+            break;
+        case MENGUAP:
+            layar.drawHLine(25, 29, 19);
+            layar.drawHLine(85, 29, 19);
+            layar.drawFilledEllipse(64, 38, 6, 9);
+            layar.drawDisc(23, 34, 2);
+            layar.drawStr(43, 60, "Yaaawn~");
+            break;
+        case SENYUM:
+            mata(34, true, false);
+            mata(94, true, false);
+            layar.drawCircle(64, 34, 9, U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
+            layar.drawHLine(55, 34, 19);
+            layar.drawStr(49, 60, "Hehe~");
+            break;
+        default:
+            break;
+    }
+}
+
 void gambarEkspresi() {
 
     layar.clearBuffer();
     gambarTelinga();
     layar.setFont(u8g2_font_6x10_tf);
+    if (reaksi != TIDAK_ADA) {
+        gambarReaksi();
+        animasiHati();
+        layar.sendBuffer();
+        return;
+    }
 
     switch (mood) {
 
@@ -705,6 +793,7 @@ void loop() {
     }
 
     cekTransisi();
+    updateReaksi();
     animasiPupil();
     animasiWink();
     animasiKedip();

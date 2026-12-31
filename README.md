@@ -57,6 +57,10 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
 - [x] **D.7.2 · Gerakan telinga spontan.** Saat NORMAL, satu telinga dipilih secara acak. Ujungnya bergerak ke luar hingga 5 piksel lalu kembali dalam 360 ms. Gerakan pertama dimulai setelah 3 detik, berikutnya berjarak 4–7 detik.
   - [ ] Uji di Wokwi dengan kode dari repo. Cocokkan gerakan dengan pesan `Telinga kiri` atau `Telinga kanan` di Serial Monitor, lalu pastikan elusan tetap mengubah ekspresi.
 
+- [x] **D.7.3 · Reaksi spontan.** Saat NORMAL, Mochi dapat bersin (800 ms), menguap (1.500 ms), atau tersenyum (1.000 ms). Reaksi menunggu wink atau kedipan selesai. Perubahan mood membatalkan reaksi.
+  - [ ] Uji tampilan di Wokwi. Tunggu sekitar 7 detik, lalu elus Mochi saat reaksi berlangsung. Pastikan ekspresi berubah dan hati muncul.
+- [ ] **D.7.4 · Prioritas animasi.** Tunda gerakan telinga spontan saat wajah sedang bereaksi, wink, atau berkedip.
+
 ### Panduan uji D.3 di Wokwi
 
 Amati pusat mata saat Mochi dalam keadaan `NORMAL`. Dengan posisi awal Y = 28, satu siklus napas seharusnya mengikuti pola ini.
