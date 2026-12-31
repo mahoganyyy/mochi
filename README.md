@@ -50,8 +50,9 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
 - [x] **D.3 · Animasi napas.** Saat Mochi dalam keadaan NORMAL, mata, pipi, dan mulut bergerak bersama hingga 2 piksel ke atas dan ke bawah setiap 4 detik. Tulisan tetap di tempatnya. `layar.sendBuffer()` mengirim gambar lengkap ke OLED setelah semua bagian wajah digambar.
 - [x] **D.4.1 · Telinga kucing.** Dua pasang segitiga membentuk tepi dan bagian dalam telinga.
 - [x] **D.4.2 · Gerakan telinga.** Telinga mengikuti napas, bergoyang saat senang, terlipat saat tidur, dan tegak saat kaget.
-- [x] **D.5.1 · Hati melayang.** Saat Mochi dielus, satu hati kecil bergoyang sambil naik di sisi kiri wajah selama 1,5 detik. Elusan berikutnya mengulang animasi dari bawah.
-- [ ] **D.5.2 · Beberapa hati sekaligus.** Gunakan `struct` dan array untuk menyimpan posisi dan waktu muncul tiap hati.
+- [x] **D.5.1 · Hati melayang.** Versi awal menampilkan satu hati yang naik sambil bergoyang.
+- [x] **D.5.2 · Beberapa hati sekaligus.** Setiap elusan memakai tempat kosong pertama dalam array berisi lima hati. Masing-masing terbang selama 1–2 detik. Saat semua tempat terisi, elusan tetap dihitung tanpa mengulang animasi yang sedang berjalan.
+- [ ] **D.6 · Transisi ekspresi.** Perhalus perubahan wajah sambil menjaga animasi hati dan respons tombol.
 
 ### Panduan uji D.3 di Wokwi
 
@@ -66,11 +67,11 @@ Amati pusat mata saat Mochi dalam keadaan `NORMAL`. Dengan posisi awal Y = 28, s
 - [ ] Tekan tombol saat wajah bergerak. Ekspresi senang harus muncul tanpa menunggu siklus selesai.
 - [ ] Tunggu sampai Mochi kembali normal dan pastikan gerakan napas berlanjut.
 
-### Persiapan D.5.2 · Dua hati dari dua elusan
+### Latihan D.5.2 · Dua hati dari dua elusan
 
 Di D.5.1, setiap elusan memperbarui satu variabel `waktuHati`. Itu sebabnya hati pertama kembali ke bawah saat tombol ditekan lagi. Agar dua hati bisa terbang bersamaan, masing-masing perlu menyimpan waktu mulai sendiri.
 
-Contoh untuk latihan berikutnya, belum diterapkan di `sketch.ino`:
+Contoh sederhana dengan dua hati dan durasi tetap. Di `sketch.ino`, setiap hati juga menyimpan `y` dan `durasi`.
 
 ```cpp
 struct Hati {

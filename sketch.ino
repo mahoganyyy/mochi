@@ -52,15 +52,17 @@ int napasY = 0;
 const float AMPLITUDO_NAPAS = 2.0;
 const unsigned long PERIODE_NAPAS = 4000;
 
-// Floating Heart
-bool hatiAktif = false;
+struct Hati {
+    bool aktif;
+    int x;
+    int y;
+    unsigned long mulai;
+    unsigned long durasi;
+};
 
-int hatiX = 12;
-int hatiY = 45;
+const int MAX_HATI = 5;
 
-unsigned long waktuHati = 0;
-
-const unsigned long DURASI_HATI = 1500;
+Hati hati[MAX_HATI] = {};
 
 void setup() {
     Serial.begin(115200);
@@ -236,34 +238,74 @@ void gambarHati(int x, int y) {
     );
 }
 
+void spawnHati() {
+
+    for (int i = 0; i < MAX_HATI; i++) {
+
+        if (!hati[i].aktif) {
+
+            hati[i].aktif = true;
+
+            // Pilih sisi kiri atau kanan
+            if (random(2) == 0) {
+                hati[i].x = random(8, 17);
+            }
+            else {
+                hati[i].x = random(111, 120);
+            }
+
+            hati[i].y = 48;
+            hati[i].mulai = millis();
+
+            // Durasi acak 1-2 detik
+            hati[i].durasi = random(1000, 2001);
+
+            Serial.print("Spawn hati ke-");
+            Serial.println(i);
+
+            break;
+        }
+    }
+}
+
 void animasiHati() {
 
-    if (!hatiAktif) {
-        return;
+    unsigned long waktu = millis();
+
+    for (int i = 0; i < MAX_HATI; i++) {
+
+        if (!hati[i].aktif) {
+            continue;
+        }
+
+        unsigned long umur =
+            waktu - hati[i].mulai;
+
+        // Hapus hati yang sudah kedaluwarsa
+        if (umur >= hati[i].durasi) {
+            hati[i].aktif = false;
+            continue;
+        }
+
+        // Gerakan vertikal
+        hati[i].y = map(
+            umur,
+            0,
+            hati[i].durasi,
+            48,
+            3
+        );
+
+        // Gerakan horizontal
+        int goyang = round(
+            sin(umur * 2.0 * PI / 800.0) * 3
+        );
+
+        gambarHati(
+            hati[i].x + goyang,
+            hati[i].y
+        );
     }
-
-    unsigned long umur = millis() - waktuHati;
-
-    if (umur >= DURASI_HATI) {
-        hatiAktif = false;
-        return;
-    }
-
-    // Bergerak ke atas
-    hatiY = map(
-        umur,
-        0,
-        DURASI_HATI,
-        45,
-        3
-    );
-
-    // Bergoyang ke kiri dan kanan
-    hatiX = 12 + round(
-        sin(umur * 2.0 * PI / 800.0) * 3
-    );
-
-    gambarHati(hatiX, hatiY);
 }
 
 void gambarTelinga() {
@@ -517,8 +559,7 @@ void loop() {
                     waktuKaget = waktu;
                 }
                 jumlahElusan++;
-                hatiAktif = true;
-                waktuHati = waktu;
+                spawnHati();
                 terakhir = waktu;
                 pernah = true;
 
