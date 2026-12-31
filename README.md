@@ -54,7 +54,8 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
 - [x] **D.5.2 · Beberapa hati sekaligus.** Setiap elusan memakai tempat kosong pertama dalam array berisi lima hati. Masing-masing terbang selama 1–2 detik. Saat semua tempat terisi, elusan tetap dihitung tanpa mengulang animasi yang sedang berjalan.
 - [x] **D.6 · Transisi ekspresi.** Saat kembali ke NORMAL, mata membuka selama 300 ms dengan gerakan yang melambat menjelang akhir.
 - [x] **D.7.1 · Wink.** Saat NORMAL, Mochi menutup satu mata selama 600 ms. Setelah wink pertama, jeda acak berikutnya 4–10 detik.
-- [ ] **D.7.2 · Gerakan telinga spontan.** Gerakkan ujung satu telinga ke luar lalu kembali ke posisi awal.
+- [x] **D.7.2 · Gerakan telinga spontan.** Saat NORMAL, satu telinga dipilih secara acak. Ujungnya bergerak ke luar hingga 5 piksel lalu kembali dalam 360 ms. Gerakan pertama dimulai setelah 3 detik, berikutnya berjarak 4–7 detik.
+  - [ ] Uji di Wokwi dengan kode dari repo. Cocokkan gerakan dengan pesan `Telinga kiri` atau `Telinga kanan` di Serial Monitor, lalu pastikan elusan tetap mengubah ekspresi.
 
 ### Panduan uji D.3 di Wokwi
 

@@ -372,17 +372,44 @@ void gambarTelinga() {
             break;
     }
 
+    static unsigned long awal = 0;
+    static unsigned long jeda = 3000;
+    static bool aktif = false;
+    static bool kiri = true;
+    unsigned long kini = millis();
+    int gerak = 0;
+
+    if (mood != NORMAL || sedangTransisi) {
+        awal = kini;
+        aktif = false;
+    } else {
+        unsigned long umur = kini - awal;
+        if (umur >= jeda) {
+            aktif = true;
+            kiri = random(2) == 0;
+            awal = kini;
+            jeda = random(4000, 7001);
+            umur = 0;
+            Serial.println(kiri ? "Telinga kiri" : "Telinga kanan");
+        }
+        if (aktif && umur < 360) {
+            gerak = round(5 * sin(PI * umur / 360.0));
+        }
+    }
+    int geserKiri = kiri ? gerak : 0;
+    int geserKanan = kiri ? 0 : gerak;
+
     // Telinga kiri
     layar.drawTriangle(
         28, 12,
-        31 - miring, 1 + turun,
+        31 - miring - geserKiri, 1 + turun,
         45, 12
     );
 
     // Telinga kanan
     layar.drawTriangle(
         83, 12,
-        97 + miring, 1 + turun,
+        97 + miring + geserKanan, 1 + turun,
         100, 12
     );
 
@@ -393,13 +420,13 @@ void gambarTelinga() {
 
         layar.drawTriangle(
             31, 11,
-            33 - miring, 5 + turun,
+            33 - miring - geserKiri, 5 + turun,
             40, 11
         );
 
         layar.drawTriangle(
             88, 11,
-            95 + miring, 5 + turun,
+            95 + miring + geserKanan, 5 + turun,
             97, 11
         );
 
@@ -686,3 +713,4 @@ void loop() {
     gambarEkspresi();
     delay(20);
 }
+
