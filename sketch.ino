@@ -23,6 +23,15 @@ enum Ekspresi {
 };
 
 Ekspresi mood = NORMAL;
+
+// Transisi ekspresi
+Ekspresi moodSebelumnya = NORMAL;
+
+bool sedangTransisi = false;
+unsigned long waktuTransisi = 0;
+
+const unsigned long DURASI_TRANSISI = 300;
+
 int jumlahElusan = 0;
 
 int tombolSebelumnya = HIGH;
@@ -64,6 +73,13 @@ const int MAX_HATI = 5;
 
 Hati hati[MAX_HATI] = {};
 
+bool sedangWink = false;
+bool winkKiri = true;
+unsigned long waktuWink = 0;
+unsigned long waktuMulaiWink = 0;
+unsigned long intervalWink = 5000;
+const unsigned long DURASI_WINK = 600;
+
 void setup() {
     Serial.begin(115200);
     pinMode(TOMBOL, INPUT_PULLUP);
@@ -104,6 +120,12 @@ void animasiPupil() {
 }
 
 void animasiKedip() {
+    if (sedangWink) {
+        kelopak = 0;
+        sedangKedip = false;
+        waktuTerakhirKedip = millis();
+        return;
+    }
     unsigned long waktu = millis();
 
     if (mood != NORMAL) {
@@ -385,6 +407,62 @@ void gambarTelinga() {
     }
 }
 
+void cekTransisi() {
+
+    if (mood != moodSebelumnya) {
+
+        Serial.print("Mood berubah dari ");
+        Serial.print(moodSebelumnya);
+        Serial.print(" ke ");
+        Serial.println(mood);
+
+        // Mulai transisi ketika kembali normal
+        sedangTransisi = (mood == NORMAL);
+
+        waktuTransisi = millis();
+
+        moodSebelumnya = mood;
+    }
+}
+
+void animasiTransisi() {
+    if (!sedangTransisi) {
+        return;
+    }
+
+    unsigned long durasi =
+        millis() - waktuTransisi;
+    if (durasi >= DURASI_TRANSISI) {
+        sedangTransisi = false;
+        kelopak = 0;
+        return;
+    }
+
+    float progress = (float)durasi / DURASI_TRANSISI;
+    float easing = 1.0 - (1.0 - progress) * (1.0 - progress);
+    kelopak = round(12 * (1.0 - easing));
+}
+
+void animasiWink() {
+    unsigned long waktu = millis();
+    if (mood != NORMAL || sedangTransisi) {
+        sedangWink = false;
+        waktuWink = waktu;
+        return;
+    }
+    if (!sedangWink && !sedangKedip && waktu - waktuWink >= intervalWink) {
+        sedangWink = true;
+        waktuMulaiWink = waktu;
+        winkKiri = random(2) == 0;
+        Serial.println("Mochi wink!");
+    }
+    if (sedangWink && waktu - waktuMulaiWink >= DURASI_WINK) {
+        sedangWink = false;
+        waktuWink = waktu;
+        intervalWink = random(4000, 10001);
+    }
+}
+
 void gambarEkspresi() {
 
     layar.clearBuffer();
@@ -394,8 +472,8 @@ void gambarEkspresi() {
     switch (mood) {
 
         case NORMAL:
-            mata(34, false, false);
-            mata(94, false, false);
+            mata(34, false, sedangWink && winkKiri);
+            mata(94, false, sedangWink && !winkKiri);
             layar.drawStr(49, 60, "Mochi");
             break;
 
@@ -599,11 +677,12 @@ void loop() {
         mood = NORMAL;
     }
 
+    cekTransisi();
     animasiPupil();
+    animasiWink();
     animasiKedip();
     animasiNapas();
-
+    animasiTransisi();
     gambarEkspresi();
-
     delay(20);
 }
