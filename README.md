@@ -61,11 +61,15 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
   - [x] Uji tampilan di Wokwi. Tunggu sekitar 7 detik, lalu elus Mochi saat reaksi berlangsung. Pastikan ekspresi berubah dan hati muncul.
 - [x] **D.7.4 · Prioritas animasi.** Telinga hanya bergerak spontan saat mood NORMAL dan tidak ada transisi, reaksi, wink, atau kedipan.
 
-### Selanjutnya · C.1 Wi-Fi di Wokwi
+### C.1 · Wi-Fi di Wokwi
 
-- [ ] Mulai koneksi ke jaringan simulasi `Wokwi-GUEST` tanpa menghentikan animasi.
-- [ ] Tampilkan alamat IP lokal di Serial Monitor saat tersambung.
+- [x] Mulai koneksi ke jaringan simulasi `Wokwi-GUEST` tanpa menghentikan animasi.
+- [x] Tampilkan alamat IP lokal di Serial Monitor saat tersambung.
 - [ ] Uji respons tombol saat jaringan belum tersedia.
+
+`updateWiFi()` memeriksa status setiap detik menggunakan `millis()`. Saat terhubung, Serial Monitor menampilkan `MOCHI CONNECTED!`, SSID, IP lokal dan kekuatan sinyal. Wi-Fi virtual menggunakan kanal 6 tanpa kata sandi. Akses ke server internet belum diuji.
+
+Selanjutnya di C.2, pelajari IP lokal, gateway, dan DNS.
 
 ### Panduan uji D.3 di Wokwi
 

@@ -1,4 +1,5 @@
 #include <U8g2lib.h>
+#include <WiFi.h>
 // OLED 128 x 64, SCL di 22 dan SDA di 21
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C layar(U8G2_R0, U8X8_PIN_NONE, 22, 21);
 const unsigned long SHOCKED_MS = 800;
@@ -97,12 +98,23 @@ unsigned long intervalWink = 5000;
 
 const unsigned long DURASI_WINK = 600;
 
+// Jaringan virtual Wokwi
+const char* WIFI_SSID = "Wokwi-GUEST";
+const char* WIFI_PASSWORD = "";
+bool wifiTerhubung = false;
+unsigned long waktuCekWifi = 0;
+const unsigned long INTERVAL_WIFI = 1000;
+
 void setup() {
     Serial.begin(115200);
     pinMode(TOMBOL, INPUT_PULLUP);
     Serial.println("Mochi mulai");
     layar.begin();
     Serial.println("OLED siap diuji");
+
+    Serial.println("Menghubungkan Mochi ke WiFi...");
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD, 6);
 }
 
 void animasiPupil() {
@@ -859,7 +871,38 @@ void gambarEkspresi() {
     layar.sendBuffer();
 }
 
+void updateWiFi() {
+    unsigned long waktu = millis();
+    if (waktu - waktuCekWifi < INTERVAL_WIFI) {
+        return;
+    }
+    waktuCekWifi = waktu;
+
+    if (WiFi.status() == WL_CONNECTED) {
+        if (!wifiTerhubung) {
+            wifiTerhubung = true;
+            Serial.println("====================");
+            Serial.println("MOCHI CONNECTED!");
+            Serial.print("SSID: ");
+            Serial.println(WiFi.SSID());
+            Serial.print("IP Address: ");
+            Serial.println(WiFi.localIP());
+            Serial.print("Signal: ");
+            Serial.print(WiFi.RSSI());
+            Serial.println(" dBm");
+            Serial.println("====================");
+        }
+    } else {
+        if (wifiTerhubung) {
+            Serial.println("WiFi terputus!");
+        }
+        wifiTerhubung = false;
+        Serial.println("Menunggu koneksi WiFi...");
+    }
+}
+
 void loop() {
+    updateWiFi();
     unsigned long waktu = millis();
     // Reset elusan setelah 5 detik
     if (waktu - terakhir >= RESET_ELUSAN_MS) {
