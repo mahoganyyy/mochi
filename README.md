@@ -69,7 +69,20 @@ GPIO 18 memakai `INPUT_PULLUP`. Program menerima perubahan sinyal setelah stabil
 
 `updateWiFi()` memeriksa status setiap detik menggunakan `millis()`. Saat terhubung, Serial Monitor menampilkan `MOCHI CONNECTED!`, SSID, IP lokal dan kekuatan sinyal. Wi-Fi virtual menggunakan kanal 6 tanpa kata sandi. Akses ke server internet belum diuji.
 
-Selanjutnya di C.2, pelajari IP lokal, gateway, dan DNS.
+### C.2 · Informasi jaringan
+
+Saat Wi-Fi tersambung atau tersambung kembali, `informasiJaringan()` mencetak satu laporan `MOCHI NETWORK INFO`. Di Wokwi, laporan muncul dan animasi Mochi tetap berjalan.
+
+| Data | Kegunaan |
+| --- | --- |
+| SSID | Nama jaringan Wi-Fi |
+| IP lokal dan subnet mask | Alamat Mochi dan batas jaringan lokal |
+| Gateway | Jalur keluar ke jaringan lain |
+| DNS server | Mencari alamat IP dari nama domain |
+| MAC address | Identitas antarmuka Wi-Fi |
+| RSSI | Kekuatan sinyal dalam dBm |
+
+Selanjutnya di C.3, ambil waktu dari server NTP dan tampilkan jam WIB di Serial Monitor sambil menjaga animasi tetap berjalan.
 
 ### Panduan uji D.3 di Wokwi
 

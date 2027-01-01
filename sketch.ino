@@ -871,6 +871,34 @@ void gambarEkspresi() {
     layar.sendBuffer();
 }
 
+void informasiJaringan() {
+    Serial.println("==============================");
+    Serial.println("    MOCHI NETWORK INFO");
+    Serial.println("==============================");
+    Serial.print("SSID        : ");
+    Serial.println(WiFi.SSID());
+
+    Serial.print("IP Address  : ");
+    Serial.println(WiFi.localIP());
+
+    Serial.print("Gateway     : ");
+    Serial.println(WiFi.gatewayIP());
+
+    Serial.print("Subnet Mask : ");
+    Serial.println(WiFi.subnetMask());
+
+    Serial.print("DNS Server  : ");
+    Serial.println(WiFi.dnsIP());
+
+    Serial.print("MAC Address : ");
+    Serial.println(WiFi.macAddress());
+
+    Serial.print("Signal      : ");
+    Serial.print(WiFi.RSSI());
+    Serial.println(" dBm");
+    Serial.println("==============================");
+}
+
 void updateWiFi() {
     unsigned long waktu = millis();
     if (waktu - waktuCekWifi < INTERVAL_WIFI) {
@@ -881,16 +909,8 @@ void updateWiFi() {
     if (WiFi.status() == WL_CONNECTED) {
         if (!wifiTerhubung) {
             wifiTerhubung = true;
-            Serial.println("====================");
             Serial.println("MOCHI CONNECTED!");
-            Serial.print("SSID: ");
-            Serial.println(WiFi.SSID());
-            Serial.print("IP Address: ");
-            Serial.println(WiFi.localIP());
-            Serial.print("Signal: ");
-            Serial.print(WiFi.RSSI());
-            Serial.println(" dBm");
-            Serial.println("====================");
+            informasiJaringan();
         }
     } else {
         if (wifiTerhubung) {
