@@ -82,7 +82,16 @@ Saat Wi-Fi tersambung atau tersambung kembali, `informasiJaringan()` mencetak sa
 | MAC address | Identitas antarmuka Wi-Fi |
 | RSSI | Kekuatan sinyal dalam dBm |
 
-Selanjutnya di C.3, ambil waktu dari server NTP dan tampilkan jam WIB di Serial Monitor sambil menjaga animasi tetap berjalan.
+### C.3 · Rencana latihan jam Jakarta
+
+`millis()` menghitung waktu sejak ESP32 menyala. Untuk mengetahui jam di Jakarta, Mochi perlu menyetel jam sistem lewat NTP (Network Time Protocol), lalu menampilkan waktu dalam WIB (UTC+7).
+
+- [ ] Mulai sinkronisasi dengan `configTime(7 * 3600, 0, "pool.ntp.org", "time.google.com")` saat Wi-Fi pertama kali tersambung.
+- [ ] Selama menunggu waktu yang valid, biarkan `loop()` tetap membaca tombol dan menggambar animasi.
+- [ ] Gunakan `millis()` untuk menjadwalkan tampilan jam di Serial Monitor setiap detik. Gunakan `localtime_r()` untuk membaca waktu lokal tanpa menambahkan tujuh jam lagi.
+- [ ] Bandingkan jam Mochi dengan jam Jakarta di ponsel, lalu tekan tombol dan pastikan Mochi merespons.
+
+**Latihan pergantian hari** — Jika waktu UTC menunjukkan Senin pukul 18.30, jam Mochi seharusnya menunjukkan Selasa pukul 01.30 WIB.
 
 ### Panduan uji D.3 di Wokwi
 
